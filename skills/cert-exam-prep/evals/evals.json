@@ -1,0 +1,4 @@
+{"skill_name":"cert-exam-prep","evals":[
+{"id":1,"prompt":"start CKA prep, exam target is end of january","expected_output":"Fetches the official current blueprint with URL/date, runs a diagnostic one task at a time with hands-on tasks, computes hours per domain and checks they fit the schedule","files":[]},
+{"id":2,"prompt":"quiz me on terraform state, 5 questions","expected_output":"Original questions one at a time, feedback with doc link after each, attempts logged for spaced repetition, no brain-dump content","files":[]},
+{"id":3,"prompt":"my last two CKA mocks were 68 and 74, should I book?","expected_output":"Compares against the official pass mark (verified) plus the 10-point margin rule and gives a clear book/don't-book with the specific gap","files":[]}]}

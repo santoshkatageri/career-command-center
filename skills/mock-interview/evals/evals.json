@@ -1,0 +1,4 @@
+{"skill_name":"mock-interview","evals":[
+{"id":1,"prompt":"run a 30 min platform system design mock for a senior platform engineer role at a bangalore saas company","expected_output":"Setup questions one at a time, then one question at a time with no mid-mock feedback, follow-ups like a real interviewer, debrief with self-assessment first and the six-score scorecard","files":[]},
+{"id":2,"prompt":"grill me on kubernetes troubleshooting, pods crashlooping after a helm upgrade","expected_output":"Gives symptoms only as asked, rewards hypothesis-driven narrowing, scores technical correctness with confidence label","files":[]},
+{"id":3,"prompt":"they asked me how I ran GKE in production and I froze. help me answer next time","expected_output":"Does not invent the experience; coaches an adjacent-bridge answer from confirmed work","files":[]}]}

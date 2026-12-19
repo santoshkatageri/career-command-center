@@ -1,0 +1,4 @@
+{"skill_name":"learning-schedule","evals":[
+{"id":1,"prompt":"log today: 5:30 did sliding window rate limiter design, stuck on cross-region counters. lab: got argo cd app-of-apps working on kind, commit abc123. postable: app-of-apps makes bootstrap order explicit","expected_output":"Creates or appends trackers/learning/<date>.md in the given format with evidence and the Postable line in the user's words","files":[]},
+{"id":2,"prompt":"plan next week, I only got about half of this week done and CKA mock is saturday","expected_output":"Counts done/partial/missed, does not stack missed work, fits hours to slots, puts CKA prep in flex block, flags conflicts","files":[]},
+{"id":3,"prompt":"what should i be doing right now","expected_output":"Names the current block and one task with the evidence that counts as done","files":[]}]}

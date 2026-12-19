@@ -1,0 +1,5 @@
+# Personal data and execution outputs live in the life-os Obsidian vault, never here.
+data/
+*-workspace/
+dist/
+.DS_Store

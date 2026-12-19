@@ -1,0 +1,4 @@
+{"skill_name":"career-job-search","evals":[
+{"id":1,"prompt":"find me new staff platform engineer roles in bangalore or remote india posted this week, skip anything already in my tracker","expected_output":"Top 5 max, dealbreakers applied first, each with fit, one-line gap, verified/unverified link, written to today's vault shortlist without duplicating existing application notes","files":[]},
+{"id":2,"prompt":"here's a JD for Senior SRE at a fintech in Bengaluru that wants 5 yrs production ownership of a cloud I haven't confirmed. is it a fit? <JD pasted>","expected_output":"Rates it honestly, names it as a gap from the Unconfirmed list, does not claim it","files":[]},
+{"id":3,"prompt":"make resume + cover letter for #1 and #3 from today's shortlist","expected_output":"Delegates pack generation to job-skill, keeps the location header from the candidate profile, adds no unconfirmed skills, does not apply","files":[]}]}
