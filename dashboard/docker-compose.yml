@@ -14,6 +14,8 @@ services:
       VAULT_NAME: ${VAULT_NAME:-life-os}
       DASHBOARD_TZ: ${DASHBOARD_TZ:-Asia/Kolkata}
       STALE_DAYS: ${STALE_DAYS:-7}
+      STORY_BANK: ${STORY_BANK:-wiki/career/career-ops-second-brain.md}
+      EVIDENCE_DIRS: ${EVIDENCE_DIRS:-wiki/projects/learnwithskdotdev}
     volumes:
       # The whole vault, read-only.
       - ${VAULT_PATH:-${HOME}/workspace/life-os}:/vault:ro

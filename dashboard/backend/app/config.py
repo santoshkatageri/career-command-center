@@ -17,6 +17,8 @@ class Settings:
     stale_days: int
     static_dir: Path | None
     fixed_today: date | None = None  # for tests and demos only
+    story_bank: str = "wiki/career/career-ops-second-brain.md"
+    evidence_dirs: tuple[str, ...] = ("wiki/projects/learnwithskdotdev",)
 
     def today(self) -> date:
         return self.fixed_today or datetime.now(self.tz).date()
@@ -34,4 +36,6 @@ def load_settings() -> Settings:
         stale_days=int(os.environ.get("STALE_DAYS", "7")),
         static_dir=Path(static) if static else None,
         fixed_today=date.fromisoformat(os.environ["DASHBOARD_TODAY"]) if os.environ.get("DASHBOARD_TODAY") else None,
+        story_bank=os.environ.get("STORY_BANK", "wiki/career/career-ops-second-brain.md"),
+        evidence_dirs=tuple(p.strip() for p in os.environ.get("EVIDENCE_DIRS", "wiki/projects/learnwithskdotdev").split(",") if p.strip()),
     )

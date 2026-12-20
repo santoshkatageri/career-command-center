@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import os
 from datetime import date, timedelta
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import insights as I
 from . import parsers as P
 from .config import Settings, load_settings
 from .render import Renderer, obsidian_url
@@ -31,42 +32,23 @@ class ApplicationEdit(BaseModel):
     stage: str | None = None
     next_action: str | None = None
     action_date: str | None = None
+    applied: str | None = None
+    screened: str | None = None
+    interviewed: str | None = None
+    offered: str | None = None
+    closed: str | None = None
+    verified: str | None = None
+    interview_date: str | None = None
     activity: ActivityRow | None = None
 
 
-def source_bucket(app: dict[str, Any]) -> str:
-    s = f"{app['source']} {app['channel']}".lower()
-    if "referral" in s or "referred" in s:
-        return "Referral"
-    if "job-skill" in s:
-        return "job-skill run"
-    if "agent" in s or "shortlist" in s:
-        return "Daily job agent"
-    if "recruiter" in s or "inbound" in s or "gmail" in s or "email" in s:
-        return "Recruiter / inbound"
-    if "linkedin" in s:
-        return "LinkedIn"
-    return "Other / manual"
-
-
-def funnel_counts(apps: list[dict[str, Any]]) -> dict[str, Any]:
-    by_stage = {s: 0 for s in P.STAGES}
-    for a in apps:
-        by_stage[a["stage"]] = by_stage.get(a["stage"], 0) + 1
-    later = {"Screen", "Interview", "Offer"}
-    applied = sum(
-        1
-        for a in apps
-        if a["stage"] in {"Applied"} | later or (a["stage"] in P.CLOSED_STAGES and a["applied"])
-    )
-    screen = sum(1 for a in apps if a["stage"] in later)
-    interview = sum(1 for a in apps if a["stage"] in {"Interview", "Offer"})
-    offer = by_stage.get("Offer", 0)
-    return {
-        "by_stage": by_stage,
-        "reached": {"Applied": applied, "Screen": screen, "Interview": interview, "Offer": offer},
-        "note": "From each note's current stage. A rejected role counts as applied only when its applied date is set, so screen and interview counts are a lower bound.",
-    }
+class QueueAction(BaseModel):
+    mtime_ns: str
+    path: str
+    action: Literal["done", "snooze", "drop", "verified"]
+    kind: Literal["interview", "follow_up", "outreach", "apply", "triage", "lead"] = "triage"
+    days: int = Field(default=3, ge=1, le=60)
+    reason: str = Field(default="", max_length=300)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -123,10 +105,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         mocks = P.parse_mocks(vault)
         return {
             "today": today.isoformat(),
+            "queue": I.work_queue(apps, today),
             "due": due,
             "upcoming": upcoming,
             "active_without_date": no_date,
-            "funnel": funnel_counts(apps),
+            "funnel": I.funnel_counts(apps),
             "stale_saved": {"days": settings.stale_days, "count": len(stale), "items": stale[:8]},
             "latest_shortlist": shortlists[0] if shortlists else None,
             "runs": {
@@ -158,7 +141,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.patch("/api/applications/{note_path:path}")
     def patch_application(note_path: str, edit: ApplicationEdit) -> dict[str, Any]:
-        changes = {k: v for k, v in edit.model_dump(include={"stage", "next_action", "action_date"}).items() if v is not None}
+        fields = {"stage", "next_action", "action_date", "applied", "screened", "interviewed", "offered", "closed", "verified", "interview_date"}
+        changes = {k: v for k, v in edit.model_dump(include=fields).items() if v is not None}
         try:
             edit_application(
                 vault,
@@ -200,19 +184,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         for a in apps:
             bump("added", a["first_seen"])
-            bump("applied", a["applied"])
+            bump("applied", (a["milestones"].get("applied") or {}).get("date"))
             for row in a["activity"]:
                 bump("activity", row["date"])
         for sl in P.parse_shortlists(vault):
             bump("shortlisted", sl["date"], len(sl["top"]) + sl["maybes"])
-        sources: dict[str, dict[str, int]] = {}
-        for a in apps:
-            b = sources.setdefault(source_bucket(a), {"total": 0, "applied": 0, "screen_plus": 0})
-            b["total"] += 1
-            if a["applied"] or a["stage"] in {"Applied", "Screen", "Interview", "Offer"}:
-                b["applied"] += 1
-            if a["stage"] in {"Screen", "Interview", "Offer"}:
-                b["screen_plus"] += 1
         fit_dist: dict[str, int] = {}
         for a in apps:
             f = a["fit"]
@@ -226,10 +202,62 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {
             "weeks": labels,
             "series": series,
-            "funnel": funnel_counts(apps),
-            "sources": sources,
+            "funnel": I.funnel_counts(apps),
+            "channels": I.by_channel(apps),
+            "discovery": I.by_discovery(apps),
             "fit": fit_dist,
         }
+
+    def save_queue_action(req: QueueAction) -> dict[str, Any]:
+        today = settings.today()
+        note = vault.get(req.path)
+        if note is None:
+            raise HTTPException(404, "note not found")
+        app_ = P.parse_application(note, {}, today)
+        activity = None
+        if req.action == "snooze":
+            changes: dict[str, Any] = {"action_date": (today + timedelta(days=req.days)).isoformat()}
+        elif req.action == "done":
+            if req.kind not in I.KIND_LABEL:
+                raise HTTPException(400, "done needs a queue kind")
+            changes, activity = I.done_changes(req.kind, app_, today)
+        elif req.action == "drop":
+            changes = {"stage": "Withdrawn", "next_action": "", "action_date": ""}
+            activity = {"date": today.isoformat(), "action": "Dropped from the lead inbox", "outcome": req.reason or "No reason given"}
+        else:  # verified
+            changes = {"verified": today.isoformat()}
+            activity = {"date": today.isoformat(), "action": "Checked the apply link is live", "outcome": "Marked verified on the dashboard"}
+        try:
+            edit_application(vault, req.path, req.mtime_ns, changes, activity, today)
+        except WriteConflict as exc:
+            raise HTTPException(409, f"{exc}. Reload to see the latest version, then try again.")
+        except WriteRefused as exc:
+            raise HTTPException(400, str(exc))
+        except VaultPathError as exc:
+            raise HTTPException(404, str(exc))
+        return {"ok": True}
+
+    app.post("/api/queue/action")(save_queue_action)
+
+    @app.get("/api/leads")
+    def leads() -> dict[str, Any]:
+        today = settings.today()
+        return I.lead_inbox(apps_with_links(today), P.parse_shortlists(vault), today, settings.stale_days)
+
+    @app.get("/api/prep")
+    def prep() -> dict[str, Any]:
+        today = settings.today()
+        bank = I.parse_story_bank(vault, settings.story_bank)
+        mocks = P.parse_mocks(vault)["scored"]
+        cards = I.prep_cards(apps_with_links(today), bank, mocks, today)
+        return {"story_bank": bank["path"], "story_count": len(bank["stories"]), "cards": cards}
+
+    @app.get("/api/review")
+    def review(weeks: int = Query(8, ge=2, le=26)) -> dict[str, Any]:
+        today = settings.today()
+        apps = apps_with_links(today)
+        logs = [P.parse_learning_log(n) for n in vault.notes(P.LEARNING_DIR)]
+        return I.weekly_review(vault, apps, P.parse_linkedin(vault, today), logs, list(settings.evidence_dirs), today, weeks)
 
     @app.get("/api/runs")
     def runs() -> dict[str, Any]:

@@ -29,6 +29,13 @@ export interface ApplicationEdit {
   stage?: string;
   next_action?: string;
   action_date?: string;
+  applied?: string;
+  screened?: string;
+  interviewed?: string;
+  offered?: string;
+  closed?: string;
+  verified?: string;
+  interview_date?: string;
   activity?: Partial<ActivityRow> & { action: string };
 }
 
@@ -66,4 +73,17 @@ export function useApi<T>(url: string | null) {
   }, [reload]);
 
   return { data, error, loading, reload };
+}
+
+export interface QueueActionReq {
+  path: string;
+  mtime_ns: string;
+  action: "done" | "snooze" | "drop" | "verified";
+  kind?: string;
+  days?: number;
+  reason?: string;
+}
+
+export function queueAction(req: QueueActionReq): Promise<{ ok: boolean }> {
+  return request("/api/queue/action", { method: "POST", body: JSON.stringify(req) });
 }

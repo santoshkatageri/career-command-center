@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../api";
 import { useEditor } from "../App";
-import { AppLine, Card, Empty, fmtDate, NoteLink } from "../components/ui";
+import { QueueActions } from "../components/QueueActions";
+import { AppLine, Card, Empty, FitBadge, fmtDate, NoteLink, StageBadge } from "../components/ui";
 import type { Overview as OverviewData } from "../types";
 
 const FUNNEL_STEPS = ["Applied", "Screen", "Interview", "Offer"];
@@ -9,9 +11,11 @@ const FUNNEL_STEPS = ["Applied", "Screen", "Interview", "Offer"];
 export default function Overview() {
   const { data, error, reload } = useApi<OverviewData>("/api/overview");
   const editor = useEditor(reload);
+  const [triageLimit, setTriageLimit] = useState(8);
   if (error) return <div className="error">{error}</div>;
   if (!data) return <div className="muted">Loading…</div>;
   const f = data.funnel;
+  const q = data.queue;
   const active = ["Saved", "Applied", "Screen", "Interview", "Offer"].reduce((n, s) => n + (f.by_stage[s] ?? 0), 0);
 
   return (
@@ -22,38 +26,53 @@ export default function Overview() {
       </div>
 
       <div className="grid">
-        <Card className="span-7" title={`Follow-ups due (${data.due.length})`} extra="action date today or earlier">
-          {data.due.length === 0 ? (
-            <Empty>Nothing due. Set an action date on a role to see it here.</Empty>
+        <Card className="span-7" title="Do next" extra="the three highest-value actions right now">
+          {q.top.length === 0 ? (
+            <Empty>Nothing needs you right now. Roles without an action date are in triage below.</Empty>
           ) : (
-            <ul className="list">
-              {data.due.slice(0, 12).map((a) => (
-                <AppLine
-                  key={a.id}
-                  app={a}
-                  onEdit={editor.open}
-                  right={
-                    <span className={`badge ${a.overdue_days ? "bad" : "warn"}`}>
-                      {a.overdue_days ? `${a.overdue_days}d overdue` : "due today"}
-                    </span>
-                  }
-                />
+            <div style={{ display: "grid", gap: 10 }}>
+              {q.top.map((c, i) => (
+                <div key={c.app.id} className="qcard">
+                  <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="small muted">
+                        {i + 1}. {c.label}
+                      </div>
+                      <div className="title" style={{ fontWeight: 600 }}>
+                        <NoteLink path={c.app.id}>{c.app.company}</NoteLink> <span className="muted">· {c.app.role || c.app.name}</span>
+                      </div>
+                    </div>
+                    <div className="row small" style={{ gap: 4 }}>
+                      <StageBadge stage={c.app.stage} />
+                      <FitBadge fit={c.app.fit} />
+                    </div>
+                  </div>
+                  <div style={{ margin: "6px 0 8px" }}>
+                    <strong>Why now:</strong> {c.why}
+                  </div>
+                  <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+                    <QueueActions app={c.app} kind={c.kind} onChanged={reload} />
+                    <button className="link small" onClick={() => editor.open(c.app)}>
+                      Edit details
+                    </button>
+                  </div>
+                </div>
               ))}
-            </ul>
-          )}
-          {data.due.length > 12 && (
-            <div className="small muted" style={{ marginTop: 6 }}>
-              {data.due.length - 12} more on the <Link to="/pipeline?due=1">pipeline</Link>.
             </div>
           )}
-          {data.upcoming.length > 0 && (
+          {q.more_count > 0 && (
+            <details style={{ marginTop: 10 }}>
+              <summary>{q.more_count} more in the queue</summary>
+              <ul className="list">
+                {q.more.map((c) => (
+                  <AppLine key={c.app.id} app={c.app} onEdit={editor.open} right={<span className="badge">{c.label}</span>} />
+                ))}
+              </ul>
+            </details>
+          )}
+          {q.snoozed_count > 0 && (
             <div className="small muted" style={{ marginTop: 8 }}>
-              Next 7 days: {data.upcoming.map((a) => `${a.company} (${fmtDate(a.action_date)})`).join(", ")}
-            </div>
-          )}
-          {data.active_without_date.length > 0 && (
-            <div className="small muted" style={{ marginTop: 4 }}>
-              {data.active_without_date.length} active role{data.active_without_date.length > 1 ? "s" : ""} past Saved have no action date.
+              {q.snoozed_count} snoozed or scheduled. Next: {q.next_up.map((a) => `${a.company} (${fmtDate(a.action_date)})`).join(", ")}
             </div>
           )}
         </Card>
@@ -94,6 +113,55 @@ export default function Overview() {
             )}
           </Card>
         </div>
+
+        <Card className="span-12" title={`Triage (${q.triage.length})`} extra="active roles with no action date: give each a date, snooze it or drop it">
+          {q.triage.length === 0 ? (
+            <Empty>Every active role has a next date.</Empty>
+          ) : (
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Stage</th>
+                  <th>Fit</th>
+                  <th className="num">Age</th>
+                  <th>Last activity</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {q.triage.slice(0, triageLimit).map((a) => (
+                  <tr key={a.id}>
+                    <td>
+                      <NoteLink path={a.id}>{a.company}</NoteLink> <span className="muted">· {a.role}</span>
+                    </td>
+                    <td>
+                      <StageBadge stage={a.stage} />
+                    </td>
+                    <td>
+                      <FitBadge fit={a.fit} />
+                    </td>
+                    <td className="num">{a.age_days}d</td>
+                    <td className="small muted">{a.last_activity ? fmtDate(a.last_activity) : "none"}</td>
+                    <td>
+                      <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
+                        <button className="small" onClick={() => editor.open(a)}>
+                          Set next step
+                        </button>
+                        <QueueActions app={a} onChanged={reload} done={false} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {q.triage.length > triageLimit && (
+            <button className="link small" style={{ marginTop: 8 }} onClick={() => setTriageLimit(q.triage.length)}>
+              Show all {q.triage.length}
+            </button>
+          )}
+        </Card>
 
         <Card className="span-6" title="Latest shortlist" extra={data.latest_shortlist && fmtDate(data.latest_shortlist.date)}>
           {!data.latest_shortlist ? (

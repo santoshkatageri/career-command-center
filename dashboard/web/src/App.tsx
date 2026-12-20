@@ -12,6 +12,9 @@ import Mocks from "./pages/Mocks";
 import LinkedIn from "./pages/LinkedIn";
 import NotePage from "./pages/Note";
 import SearchPage from "./pages/Search";
+import Leads from "./pages/Leads";
+import Prep from "./pages/Prep";
+import Review from "./pages/Review";
 
 const HealthContext = createContext<Health | null>(null);
 export const useHealth = () => useContext(HealthContext);
@@ -54,9 +57,12 @@ function SearchBox() {
 }
 
 const NAV: [string, string][] = [
-  ["/", "Overview"],
+  ["/", "Today"],
+  ["/leads", "Lead inbox"],
+  ["/prep", "Interview prep"],
   ["/pipeline", "Pipeline"],
   ["/funnel", "Funnel"],
+  ["/review", "Weekly review"],
   ["/runs", "Agent runs"],
   ["/learning", "Learning & certs"],
   ["/mocks", "Mock interviews"],
@@ -109,6 +115,9 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Overview />} />
             <Route path="/pipeline" element={<Pipeline />} />
+            <Route path="/leads" element={<Leads />} />
+            <Route path="/prep" element={<Prep />} />
+            <Route path="/review" element={<Review />} />
             <Route path="/funnel" element={<FunnelPage />} />
             <Route path="/runs" element={<Runs />} />
             <Route path="/learning" element={<Learning />} />

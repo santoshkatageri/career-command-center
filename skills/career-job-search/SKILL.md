@@ -62,6 +62,21 @@ Read `trackers/candidate-profile.md` in the vault before scoring or writing anyt
    fit_date: 2026-12-20 # when it was scored
    ```
    When re-scoring an existing note, change only these `fit*` lines. Never touch `stage`, `applied`, `action_date` or `next_action` on an existing note unless the user says so.
+
+   Each Saved note is also a lead in the dashboard's inbox, so record what makes it checkable:
+   ```yaml
+   req_id: "JR2021500"        # the employer's requisition / job ID, exactly as shown; blank if none
+   apply_url: "https://..."   # the employer's own apply page (ATS or careers site), not an aggregator copy
+   verified: 2026-12-20       # date you opened apply_url and saw the role still open; leave blank if 403, bot check or not opened
+   blocker: "On-site Pune only"   # a hard blocker, if any (a fit gap goes in fit_gap)
+   conflicts:                 # details that disagree between sources; one line each
+     - "Pay: posting says ₹30-40L, recruiter says ₹22L fixed"
+   source: "Naukri search 2026-12-20"   # where the role was found
+   application_channel:       # how it was or will be applied: Referral, Direct or Recruiter; blank until applied
+   ```
+   Before creating a note, look for an existing one with the same employer and `req_id` (or the same employer and title when there is no ID). If one exists, add what's new to it and list any disagreement under `conflicts:` instead of creating a duplicate. A recruiter message about a role you already have is the same lead.
+
+   When the user reports a stage change, also set that step's dated milestone if it's empty: `applied`, `screened`, `interviewed`, `offered`, or `closed` (rejected or withdrawn). Keep earlier milestones; they are how the funnel still counts an interview after a rejection. Put an upcoming interview's date in `interview_date`.
 7. **Materials on request only.** Tailored resume and cover letter go through job-skill. The resume must not gain any skill that is not on the base resume or confirmed by the user.
 8. **Report** using the format below. Top 5 maximum.
 

@@ -21,7 +21,18 @@ import yaml
 from .parsers import APPLICATIONS_DIR, STAGES
 from .vault import Vault, VaultPathError, to_date
 
-EDITABLE = ("stage", "next_action", "action_date")
+DATE_FIELDS = ("action_date", "applied", "screened", "interviewed", "offered", "closed", "verified", "interview_date")
+EDITABLE = ("stage", "next_action") + DATE_FIELDS
+# Moving to a stage stamps its milestone date when the note has none yet, so
+# the funnel keeps the history after the stage moves on (e.g. to Rejected).
+STAGE_MILESTONE = {
+    "Applied": "applied",
+    "Screen": "screened",
+    "Interview": "interviewed",
+    "Offer": "offered",
+    "Rejected": "closed",
+    "Withdrawn": "closed",
+}
 MAX_TEXT = 500
 
 
@@ -44,7 +55,7 @@ def _clean_text(value: Any, field: str) -> str:
 def _format(field: str, value: str) -> str:
     if value == "":
         return f"{field}:"
-    if field in ("stage", "action_date"):
+    if field == "stage" or field in DATE_FIELDS:
         return f"{field}: {value}"
     # YAML double-quoted scalars accept JSON string escapes.
     return f"{field}: {json.dumps(value, ensure_ascii=False)}"
@@ -62,10 +73,10 @@ def validate_changes(changes: dict[str, Any]) -> dict[str, str]:
             if v not in STAGES:
                 raise WriteRefused(f"stage must be one of {', '.join(STAGES)}")
             out[field] = v
-        elif field == "action_date":
+        elif field in DATE_FIELDS:
             v = str(value).strip()
             if v and (not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) or to_date(v) is None):
-                raise WriteRefused("action_date must be YYYY-MM-DD or empty")
+                raise WriteRefused(f"{field} must be YYYY-MM-DD or empty")
             out[field] = v
         else:
             out[field] = _clean_text(value, field)
@@ -138,6 +149,33 @@ def append_activity(lines: list[str], row: dict[str, Any], today: date) -> list[
     return lines[: last_row + 1] + [new_row] + lines[last_row + 1 :]
 
 
+def _last_activity_date(lines: list[str]) -> str | None:
+    head = next((i for i, l in enumerate(lines) if re.match(r"^##\s+Activity log\s*$", l, re.I)), None)
+    if head is None:
+        return None
+    dates = []
+    for l in lines[head + 1 :]:
+        if re.match(r"^#{1,6}\s", l):
+            break
+        m = re.match(r"^\|\s*(\d{4}-\d{2}-\d{2})\s*\|", l)
+        if m:
+            dates.append(m.group(1))
+    return max(dates) if dates else None
+
+
+def _current_meta(lines: list[str]) -> dict[str, Any]:
+    if not lines or lines[0].strip() != "---":
+        return {}
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    if end is None:
+        return {}
+    try:
+        meta = yaml.safe_load("\n".join(lines[1:end]))
+    except yaml.YAMLError:
+        return {}
+    return meta if isinstance(meta, dict) else {}
+
+
 def application_path(vault: Vault, rel: str) -> Path:
     path = vault.resolve(rel)
     apps = (vault.root / APPLICATIONS_DIR).resolve()
@@ -175,6 +213,17 @@ def edit_application(
     trailing = raw.endswith(("\n", "\r\n"))
     lines = raw.splitlines()
 
+    if "stage" in clean:
+        meta = _current_meta(lines)
+        # Leaving a stage whose milestone was never dated (older notes):
+        # stamp it with the latest Activity log date, the best record of when
+        # the role was at that stage, else today.
+        old_field = STAGE_MILESTONE.get(str(meta.get("stage", "")).strip())
+        if old_field and old_field != "closed" and old_field not in clean and not meta.get(old_field):
+            clean[old_field] = _last_activity_date(lines) or today.isoformat()
+        field = STAGE_MILESTONE.get(clean["stage"])
+        if field and field not in clean and not meta.get(field):
+            clean[field] = today.isoformat()
     if clean:
         lines = set_frontmatter(lines, clean)
     if activity:

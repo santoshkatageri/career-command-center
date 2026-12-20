@@ -4,6 +4,22 @@ import type { Application } from "../types";
 import { NoteLink, StageBadge } from "./ui";
 
 const STAGES = ["Saved", "Applied", "Screen", "Interview", "Offer", "Rejected", "Withdrawn"];
+const DATE_FIELDS: [string, string][] = [
+  ["interview_date", "Next interview"],
+  ["applied", "Applied"],
+  ["screened", "Screened"],
+  ["interviewed", "First interview"],
+  ["offered", "Offer"],
+  ["closed", "Closed"],
+  ["verified", "Link verified"],
+];
+
+function initialDate(app: Application, key: string): string {
+  if (key === "interview_date") return app.interview_date ?? "";
+  if (key === "verified") return app.verified ?? "";
+  const m = app.milestones[key as keyof Application["milestones"]];
+  return m && m.source === "note" && m.date ? m.date : "";
+}
 
 interface Props {
   app: Application;
@@ -20,6 +36,9 @@ export function EditDrawer({ app, writable, today, onClose, onSaved, onConflict 
   const [stage, setStage] = useState(app.stage);
   const [nextAction, setNextAction] = useState(app.next_action);
   const [actionDate, setActionDate] = useState(app.action_date ?? "");
+  const [dates, setDates] = useState<Record<string, string>>(() =>
+    Object.fromEntries(DATE_FIELDS.map(([k]) => [k, initialDate(app, k)])),
+  );
   const [logAction, setLogAction] = useState("");
   const [logOutcome, setLogOutcome] = useState("");
   const [logDate, setLogDate] = useState(today);
@@ -32,8 +51,9 @@ export function EditDrawer({ app, writable, today, onClose, onSaved, onConflict 
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const changedDates = DATE_FIELDS.map(([k]) => k).filter((k) => dates[k] !== initialDate(app, k));
   const changed =
-    stage !== app.stage || nextAction !== app.next_action || actionDate !== (app.action_date ?? "") || logAction.trim() !== "";
+    stage !== app.stage || nextAction !== app.next_action || actionDate !== (app.action_date ?? "") || logAction.trim() !== "" || changedDates.length > 0;
 
   async function save() {
     setSaving(true);
@@ -43,6 +63,7 @@ export function EditDrawer({ app, writable, today, onClose, onSaved, onConflict 
       if (stage !== app.stage) edit.stage = stage;
       if (nextAction !== app.next_action) edit.next_action = nextAction;
       if (actionDate !== (app.action_date ?? "")) edit.action_date = actionDate;
+      for (const k of changedDates) (edit as unknown as Record<string, string>)[k] = dates[k];
       if (logAction.trim()) edit.activity = { date: logDate, action: logAction, outcome: logOutcome };
       const saved = await saveApplication(app.id, edit);
       onSaved(saved);
@@ -79,6 +100,7 @@ export function EditDrawer({ app, writable, today, onClose, onSaved, onConflict 
           <NoteLink path={app.id}>Note</NoteLink>
           <a href={app.obsidian_url}>Open in Obsidian</a>
         </div>
+        {app.conflicts.length > 0 && <div className="conflict">Conflicting details: {app.conflicts.join("; ")}</div>}
         {!writable && <div className="notice">The applications folder is mounted read-only, so saving is off.</div>}
 
         <label htmlFor="stage">Stage</label>
@@ -98,6 +120,29 @@ export function EditDrawer({ app, writable, today, onClose, onSaved, onConflict 
             Clear
           </button>
         </div>
+
+        <details style={{ marginTop: 12 }}>
+          <summary>Milestone dates (for the funnel)</summary>
+          <p className="small muted" style={{ margin: "6px 0" }}>
+            Changing the stage fills in today's date for that step if it's empty. Set dates here when you know them.
+          </p>
+          {DATE_FIELDS.map(([k, label]) => {
+            const m = k in app.milestones ? app.milestones[k as keyof Application["milestones"]] : null;
+            return (
+              <div key={k} className="row" style={{ marginBottom: 4 }}>
+                <span className="small" style={{ width: 120 }}>
+                  {label}
+                </span>
+                <input type="date" value={dates[k]} onChange={(e) => setDates({ ...dates, [k]: e.target.value })} aria-label={label} />
+                {!dates[k] && m && m.source !== "note" && (
+                  <span className="small muted nowrap" title="Inferred, not written in the note">
+                    {m.date ? `inferred ${m.date}` : "reached, no date"}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </details>
 
         <h3 style={{ marginTop: 18 }}>Add to the activity log</h3>
         <div className="row">

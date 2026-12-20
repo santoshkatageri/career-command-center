@@ -4,6 +4,7 @@ role: DevOps Lead
 stage: Interview
 applied: 2026-11-20
 action_date: 2026-12-20
+interview_date: 2026-12-22
 next_action: >
   Prepare for round 2
   with the hiring manager
@@ -18,6 +19,10 @@ resume_version:
 ---
 
 # Initech — DevOps Lead
+
+## Job description
+
+Own Terraform modules and Kubernetes upgrades; lead incident response and on-call for the platform.
 
 Body text with a [[Globex - Staff SRE]] wikilink and a [source](../../raw/career/agent-runs/2026-12-05-job-agent-run.md).
 

@@ -41,11 +41,84 @@ export interface Application {
   meta_error: string | null;
   obsidian_url: string;
   overdue_days?: number;
+  channel_bucket: string;
+  discovery: string;
+  req_id: string | null;
+  apply_url: string | null;
+  verified: string | null;
+  blocker: string | null;
+  conflicts: string[];
+  milestones: Record<"applied" | "screened" | "interviewed" | "offered" | "closed", Milestone | null>;
+  interview_date: string | null;
+  jd: string;
+}
+
+export interface Milestone {
+  date: string | null;
+  source: "note" | "activity" | "stage" | "implied";
+}
+
+export type QueueKind = "interview" | "follow_up" | "outreach" | "apply";
+
+export interface QueueItem {
+  kind: QueueKind;
+  label: string;
+  score: number;
+  why: string;
+  app: Application;
+}
+
+export interface WorkQueue {
+  top: QueueItem[];
+  more: QueueItem[];
+  more_count: number;
+  triage: Application[];
+  snoozed_count: number;
+  next_up: Application[];
+}
+
+export interface Lead {
+  key: string;
+  app: Application;
+  duplicates: string[];
+  sources: string[];
+  conflicts: string[];
+  verification: "verified" | "stale" | "unverified";
+  verified_age: number | null;
+  snoozed: boolean;
+}
+
+export interface PrepCard {
+  app: Application;
+  jd: string;
+  stories: { id: string; title: string; summary: string; matched: string[] }[];
+  question: { text: string; answer_with: string } | null;
+  last_mock: Mock | null;
+}
+
+export interface ReviewWeek {
+  week: string;
+  applied: number;
+  replies: number;
+  calls: number;
+  posts: number;
+  evidence_posts: number;
+  comments: number;
+  evidence: number;
+}
+
+export interface Review {
+  weeks: ReviewWeek[];
+  evidence: Record<string, { date: string; title: string; detail: string; path: string }[]>;
+  replies: { date: string; company: string; text: string; path: string }[];
+  evidence_dirs: string[];
+  note: string;
 }
 
 export interface Funnel {
   by_stage: Record<string, number>;
   reached: Record<string, number>;
+  dated_in_note: Record<string, number>;
   note: string;
 }
 
@@ -140,6 +213,7 @@ export interface Digest {
 
 export interface Overview {
   today: string;
+  queue: WorkQueue;
   due: Application[];
   upcoming: Application[];
   active_without_date: Application[];
@@ -157,7 +231,8 @@ export interface FunnelData {
   weeks: string[];
   series: { added: number[]; applied: number[]; shortlisted: number[]; activity: number[] };
   funnel: Funnel;
-  sources: Record<string, { total: number; applied: number; screen_plus: number }>;
+  channels: { channel: string; applied: number; screen: number; interview: number; offer: number; to_screen: number | null; to_interview: number | null }[];
+  discovery: { source: string; found: number; applied: number; screen: number; interview: number }[];
   fit: Record<string, number>;
 }
 
