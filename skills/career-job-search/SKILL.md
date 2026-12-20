@@ -39,7 +39,7 @@ Read `trackers/candidate-profile.md` in the vault before scoring or writing anyt
 ## Workflow
 
 1. **Load context.** Vault `AGENTS.md`, latest shortlist, the Target Map, open application notes (to skip duplicates), and the base resume.
-2. **Pick search terms.** From the user's words if given, otherwise: Senior/Staff/Lead Platform Engineer, SRE, DevOps, Cloud Infrastructure. Locations: from `trackers/job-preferences.md`.
+2. **Pick search terms.** From the user's words if given, otherwise from the `Search terms` section of `trackers/job-preferences.md` (roles, levels, locations, remote terms, recency). If that section is missing, ask the user once and write their answer there.
 3. **Search.** Invoke `job-skill` search for the board sweep. For LinkedIn, the built-in browser is signed in and works; most job sites block plain fetches from the cloud container. When `raw/career/linkedin-contacts.csv` exists, also check careers pages of companies where the user has a contact (borrowed from Proficiently's network-scan): cache careers URLs in `trackers/career/company-careers.md` so later runs are fast.
    - **Portal sweep.** Read the `Search terms` and `Portals` sections of `trackers/job-preferences.md`. Don't use roles, levels, places or portals from anywhere else. For each listed portal, build one Google query in the built-in browser:
      `site:<portal> (<roles, each quoted, joined with OR>) (<locations, each quoted, joined with OR>) (<levels joined with OR>)`
