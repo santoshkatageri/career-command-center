@@ -23,7 +23,7 @@ What this is and isn't: the skills don't train a model. They improve the way a g
 
 ## Records: the vault's markdown is the source of truth
 
-Same rule as the other skills: append this run to `trackers/runs/YYYY-MM-DD.md`, write results only to the vault paths above (and skill files once approved), and never edit existing files under `raw/`.
+Same rule as the other skills: append this run to `trackers/runs/YYYY-MM-DD.md` as a `## HH:MM IST · career-retro · weekly` entry with `Status:`, `Read:`, `Wrote:`, `Outcome:`, `Problems:` and `Feedback:` bullets (the shape in the other skills; the career dashboard parses it), write results only to the vault paths above (and skill files once approved), and never edit existing files under `raw/`.
 
 ## The scoreboard (end goal first)
 

@@ -27,7 +27,16 @@ The nightly vault agent ("Nightly job search (vault)", 11 PM IST) already runs a
 
 Every execution of this skill, manual or scheduled, leaves its record as markdown in `~/workspace/life-os`, never only in a chat reply, a spreadsheet, JSON or a third-party tool (user's rule, 2026-12-19).
 
-- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `type: run-log` frontmatter if missing): time (IST), skill and mode, what was read, files written or changed, the outcome, and anything that failed or was blocked. Add a `Feedback:` line with the user's verdict whenever they give one (kept, edited, skipped, and why); career-retro learns from these.
+- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `date: YYYY-MM-DD` and `type: run-log` frontmatter if missing). Use this exact shape; the career dashboard and career-retro both parse it:
+  ```markdown
+  ## HH:MM IST · career-job-search · <search | pack | rescore>
+  - Status: ok | partial | failed | blocked
+  - Read: what was read
+  - Wrote: files written or changed
+  - Outcome: one line
+  - Problems: anything that failed or was blocked (omit the line if none)
+  - Feedback: the user's verdict once they give one (kept, edited, skipped, and why)
+  ```
 - Write results to the vault paths in this skill. If the vault can't be reached, say so plainly and write nowhere else.
 - When an outside tool holds a copy (Buffer, LinkedIn, Gmail, an exam portal), record its id or URL in the markdown note. If the two disagree, the markdown wins and the mismatch is flagged.
 - Follow the vault's `AGENTS.md`: never edit or delete existing files in `raw/`; new files only.
@@ -44,6 +53,15 @@ Read `trackers/candidate-profile.md` in the vault before scoring or writing anyt
 4. **Score every role** with the rubric below. Read the actual JD; a title match is not a fit.
 5. **Verify links.** Open each top link. A 403/blocked page is "unverified", never "live". Expired or reposted-as-new roles are dropped.
 6. **Write to the vault.** Shortlist note for today, a run log in `raw/career/agent-runs/`, and a `Saved` application note only for roles the user will plausibly apply to. Do not create notes for Skip-rated roles.
+   Every application note you create or re-score carries its fit as structured frontmatter, next to the template's fields (the career dashboard reads these; prose like "fit 4/5" in the body is not enough):
+   ```yaml
+   fit: High            # High | Medium | Low, from the rubric below
+   fit_score: 4         # the numeric score, if this run gave one
+   fit_scale: 5         # 5 for the shortlist scale, 100 for job-skill's percentage
+   fit_gap: "Wants production GCP"   # the single biggest gap, one line
+   fit_date: 2026-12-20 # when it was scored
+   ```
+   When re-scoring an existing note, change only these `fit*` lines. Never touch `stage`, `applied`, `action_date` or `next_action` on an existing note unless the user says so.
 7. **Materials on request only.** Tailored resume and cover letter go through job-skill. The resume must not gain any skill that is not on the base resume or confirmed by the user.
 8. **Report** using the format below. Top 5 maximum.
 

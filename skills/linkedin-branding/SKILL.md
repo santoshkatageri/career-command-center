@@ -22,6 +22,38 @@ Nothing goes out under the user's name without their explicit approval of that e
 | Seen items (dedupe) | `life-os/trackers/content/engagement/seen.md` (one `- <date> <url>` line each) |
 | Rules | `references/voice-rules.md`, `references/comment-templates.md`, `references/sources.md` |
 
+Both files start with frontmatter the career dashboard reads. A post file:
+
+```yaml
+---
+date: 2026-12-20
+type: linkedin-post
+status: draft          # draft | approved | scheduled | posted | skipped
+kind: learning         # learning | topical
+chars: 1040
+hook: "First line of the post"
+source: trackers/learning/2026-12-19.md   # or the source URL
+buffer_id:             # once scheduled
+scheduled_for:         # e.g. 2026-12-20 12:00 IST
+post_url:              # once live
+---
+```
+
+Update `status` (and `buffer_id`, `post_url`) in place as the post moves along. An engagement digest has `date:` and `type: engagement-digest` frontmatter, and each suggestion is its own `###` heading that starts with the score, so it can be counted against the 5–10 daily range:
+
+```markdown
+### 8/10 · <title>
+- URL: <link>
+- Author: <name>
+- Age: <hours>
+- Why: <one line>
+- Comment A: ...
+- Comment B: ...
+- Posted: no            # set to yes if the user says they commented
+```
+
+A lower-scoring top-up item uses `### lower-scoring (4/10) · <title>`.
+
 Read `references/voice-rules.md` before any draft.
 
 
@@ -29,7 +61,16 @@ Read `references/voice-rules.md` before any draft.
 
 Every execution of this skill, manual or scheduled, leaves its record as markdown in `~/workspace/life-os`, never only in a chat reply, a spreadsheet, JSON or a third-party tool (user's rule, 2026-12-19).
 
-- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `type: run-log` frontmatter if missing): time (IST), skill and mode, what was read, files written or changed, the outcome, and anything that failed or was blocked. Add a `Feedback:` line with the user's verdict whenever they give one (kept, edited, skipped, and why); career-retro learns from these.
+- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `date: YYYY-MM-DD` and `type: run-log` frontmatter if missing). Use this exact shape; the career dashboard and career-retro both parse it:
+  ```markdown
+  ## HH:MM IST · linkedin-branding · <daily-draft | engagement-scan | approve | other>
+  - Status: ok | partial | failed | blocked
+  - Read: what was read
+  - Wrote: files written or changed
+  - Outcome: one line
+  - Problems: anything that failed or was blocked (omit the line if none)
+  - Feedback: the user's verdict once they give one (kept, edited, skipped, and why)
+  ```
 - Write results to the vault paths in this skill. If the vault can't be reached, say so plainly and write nowhere else.
 - When an outside tool holds a copy (Buffer, LinkedIn, Gmail, an exam portal), record its id or URL in the markdown note. If the two disagree, the markdown wins and the mismatch is flagged.
 - Follow the vault's `AGENTS.md`: never edit or delete existing files in `raw/`; new files only.
