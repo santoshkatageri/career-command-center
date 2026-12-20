@@ -25,7 +25,16 @@ Read the coaching state at the start. If a real interview is within 48 hours, sa
 
 Every execution of this skill, manual or scheduled, leaves its record as markdown in `~/workspace/life-os`, never only in a chat reply, a spreadsheet, JSON or a third-party tool (user's rule, 2026-12-19).
 
-- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `type: run-log` frontmatter if missing): time (IST), skill and mode, what was read, files written or changed, the outcome, and anything that failed or was blocked. Add a `Feedback:` line with the user's verdict whenever they give one (kept, edited, skipped, and why); career-retro learns from these.
+- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `date: YYYY-MM-DD` and `type: run-log` frontmatter if missing). Use this exact shape; the career dashboard and career-retro both parse it:
+  ```markdown
+  ## HH:MM IST · mock-interview · <behavioral | system-design | troubleshooting | deep-dive | hiring-manager | panel>
+  - Status: ok | partial | failed | blocked
+  - Read: what was read
+  - Wrote: files written or changed
+  - Outcome: one line
+  - Problems: anything that failed or was blocked (omit the line if none)
+  - Feedback: the user's verdict once they give one (kept, edited, skipped, and why)
+  ```
 - Write results to the vault paths in this skill. If the vault can't be reached, say so plainly and write nowhere else.
 - When an outside tool holds a copy (Buffer, LinkedIn, Gmail, an exam portal), record its id or URL in the markdown note. If the two disagree, the markdown wins and the mismatch is flagged.
 - Follow the vault's `AGENTS.md`: never edit or delete existing files in `raw/`; new files only.
@@ -77,3 +86,28 @@ Bluffing on a technical gap is the worst outcome in a senior interview; a clean 
 ## Saving
 
 Write the debrief note and update the coaching state (scores trend, gaps, stories used, user's preferences such as "freezes on design openers"). Don't change an application's stage; that stays with the user and the job-search skill.
+
+Start every debrief note with its scores as frontmatter, so the career dashboard and career-retro can chart them without reading prose. Each dimension is the mean of that dimension across the questions (1–5, one decimal); `overall` is the mean of the dimensions; leave `technical` out for non-technical rounds:
+
+```yaml
+---
+type: mock-debrief
+date: 2026-12-20
+company: Atlassian          # or "general" for a practice mock
+application: "Atlassian - Senior Site Reliability Engineer"   # note name, if there is one
+format: system-design       # behavioral | system-design | troubleshooting | deep-dive | hiring-manager | panel
+overall: 3.4
+verdict: Mixed              # Strong Hire | Hire | Mixed | No Hire, your call
+self_verdict: Hire          # what the user said before the debrief
+scores:
+  substance: 4
+  structure: 3
+  relevance: 4
+  credibility: 3
+  differentiation: 3
+  technical: 3.5
+priority_move: "Open design answers with requirements and numbers"
+---
+```
+
+If the user redoes the weakest answer, record the before/after in the body; the frontmatter keeps the first-attempt scores so the trend stays honest.

@@ -24,7 +24,16 @@ If the goal note has been replaced by a newer one, follow the newest active goal
 
 Every execution of this skill, manual or scheduled, leaves its record as markdown in `~/workspace/life-os`, never only in a chat reply, a spreadsheet, JSON or a third-party tool (user's rule, 2026-12-19).
 
-- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `type: run-log` frontmatter if missing): time (IST), skill and mode, what was read, files written or changed, the outcome, and anything that failed or was blocked. Add a `Feedback:` line with the user's verdict whenever they give one (kept, edited, skipped, and why); career-retro learns from these.
+- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `date: YYYY-MM-DD` and `type: run-log` frontmatter if missing). Use this exact shape; the career dashboard and career-retro both parse it:
+  ```markdown
+  ## HH:MM IST · learning-schedule · <week-plan | daily-log | check-in>
+  - Status: ok | partial | failed | blocked
+  - Read: what was read
+  - Wrote: files written or changed
+  - Outcome: one line
+  - Problems: anything that failed or was blocked (omit the line if none)
+  - Feedback: the user's verdict once they give one (kept, edited, skipped, and why)
+  ```
 - Write results to the vault paths in this skill. If the vault can't be reached, say so plainly and write nowhere else.
 - When an outside tool holds a copy (Buffer, LinkedIn, Gmail, an exam portal), record its id or URL in the markdown note. If the two disagree, the markdown wins and the mismatch is flagged.
 - Follow the vault's `AGENTS.md`: never edit or delete existing files in `raw/`; new files only.
@@ -37,7 +46,7 @@ Respect the user's own rules recorded there, such as "do not make up a missed lo
 
 ## Daily learning log format
 
-Create the day's file on the first log of the day; append later entries. Keep each entry short and concrete; this is raw material, not prose.
+Create the day's file on the first log of the day; append later entries. Keep the `(N min)` (or `(N h)`) at the end of each block heading: the career dashboard adds them up for the streak and hours view. Keep each entry short and concrete; this is raw material, not prose.
 
 ```markdown
 ---

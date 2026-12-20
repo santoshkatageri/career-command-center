@@ -27,7 +27,16 @@ The nightly vault agent ("Nightly job search (vault)", 11 PM IST) already runs a
 
 Every execution of this skill, manual or scheduled, leaves its record as markdown in `~/workspace/life-os`, never only in a chat reply, a spreadsheet, JSON or a third-party tool (user's rule, 2026-12-19).
 
-- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `type: run-log` frontmatter if missing): time (IST), skill and mode, what was read, files written or changed, the outcome, and anything that failed or was blocked. Add a `Feedback:` line with the user's verdict whenever they give one (kept, edited, skipped, and why); career-retro learns from these.
+- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `date: YYYY-MM-DD` and `type: run-log` frontmatter if missing). Use this exact shape; the career dashboard and career-retro both parse it:
+  ```markdown
+  ## HH:MM IST · career-job-search · <search | pack | rescore>
+  - Status: ok | partial | failed | blocked
+  - Read: what was read
+  - Wrote: files written or changed
+  - Outcome: one line
+  - Problems: anything that failed or was blocked (omit the line if none)
+  - Feedback: the user's verdict once they give one (kept, edited, skipped, and why)
+  ```
 - Write results to the vault paths in this skill. If the vault can't be reached, say so plainly and write nowhere else.
 - When an outside tool holds a copy (Buffer, LinkedIn, Gmail, an exam portal), record its id or URL in the markdown note. If the two disagree, the markdown wins and the mismatch is flagged.
 - Follow the vault's `AGENTS.md`: never edit or delete existing files in `raw/`; new files only.
@@ -44,6 +53,30 @@ Read `trackers/candidate-profile.md` in the vault before scoring or writing anyt
 4. **Score every role** with the rubric below. Read the actual JD; a title match is not a fit.
 5. **Verify links.** Open each top link. A 403/blocked page is "unverified", never "live". Expired or reposted-as-new roles are dropped.
 6. **Write to the vault.** Shortlist note for today, a run log in `raw/career/agent-runs/`, and a `Saved` application note only for roles the user will plausibly apply to. Do not create notes for Skip-rated roles.
+   Every application note you create or re-score carries its fit as structured frontmatter, next to the template's fields (the career dashboard reads these; prose like "fit 4/5" in the body is not enough):
+   ```yaml
+   fit: High            # High | Medium | Low, from the rubric below
+   fit_score: 4         # the numeric score, if this run gave one
+   fit_scale: 5         # 5 for the shortlist scale, 100 for job-skill's percentage
+   fit_gap: "Wants production GCP"   # the single biggest gap, one line
+   fit_date: 2026-12-20 # when it was scored
+   ```
+   When re-scoring an existing note, change only these `fit*` lines. Never touch `stage`, `applied`, `action_date` or `next_action` on an existing note unless the user says so.
+
+   Each Saved note is also a lead in the dashboard's inbox, so record what makes it checkable:
+   ```yaml
+   req_id: "JR2021500"        # the employer's requisition / job ID, exactly as shown; blank if none
+   apply_url: "https://..."   # the employer's own apply page (ATS or careers site), not an aggregator copy
+   verified: 2026-12-20       # date you opened apply_url and saw the role still open; leave blank if 403, bot check or not opened
+   blocker: "On-site Pune only"   # a hard blocker, if any (a fit gap goes in fit_gap)
+   conflicts:                 # details that disagree between sources; one line each
+     - "Pay: posting says ₹30-40L, recruiter says ₹22L fixed"
+   source: "Naukri search 2026-12-20"   # where the role was found
+   application_channel:       # how it was or will be applied: Referral, Direct or Recruiter; blank until applied
+   ```
+   Before creating a note, look for an existing one with the same employer and `req_id` (or the same employer and title when there is no ID). If one exists, add what's new to it and list any disagreement under `conflicts:` instead of creating a duplicate. A recruiter message about a role you already have is the same lead.
+
+   When the user reports a stage change, also set that step's dated milestone if it's empty: `applied`, `screened`, `interviewed`, `offered`, or `closed` (rejected or withdrawn). Keep earlier milestones; they are how the funnel still counts an interview after a rejection. Put an upcoming interview's date in `interview_date`.
 7. **Materials on request only.** Tailored resume and cover letter go through job-skill. The resume must not gain any skill that is not on the base resume or confirmed by the user.
 8. **Report** using the format below. Top 5 maximum.
 

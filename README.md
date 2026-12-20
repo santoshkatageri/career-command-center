@@ -13,6 +13,10 @@ Six Claude skills for the job search, built with skill-creator on 2026-12-19. Th
 
 The chain: learning-schedule logs the day → linkedin-branding drafts the post from it → cert-exam-prep and mock-interview read the log to see what's covered → career-job-search uses confirmed facts only → career-retro reads every run and outcome weekly and proposes skill changes.
 
+## Dashboard
+
+`dashboard/` is a local web UI over the vault, run with Docker: an overview of follow-ups due, the pipeline as a kanban, funnel trends, agent runs, learning and certs, mock scores and LinkedIn drafts. It reads the vault and can change only an application's stage, next action, action date and activity log. See [dashboard/README.md](dashboard/README.md).
+
 ## Install
 
 Copy or symlink each folder into `~/.claude/skills/`:

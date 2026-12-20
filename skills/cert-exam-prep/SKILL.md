@@ -17,12 +17,41 @@ The aim is a pass on the first attempt with the least wasted study, so everythin
 | Plan slots | The learning-schedule skill's week note (15:00 flex block by default) |
 | Existing plan | `wiki/goals/better-by-1-jan-2027/` notes schedule Terraform Associate and CKA prep; read them first |
 
+Keep the state note's headline numbers in its frontmatter (the career dashboard reads them; the tables in the body stay the detailed record). Update them after every diagnostic, timed mock and result:
+
+```yaml
+---
+type: cert-prep
+exam: CKA
+status: preparing        # preparing | booked | passed | failed | paused
+exam_date: 2027-01-15    # booked date, or target date while preparing
+pass_mark: 66            # from the official page, never from memory
+blueprint_checked: 2026-12-20
+diagnostic:              # domain: 0-100, from Step 2
+  Troubleshooting: 50
+  Cluster Architecture, Installation and Configuration: 70
+mocks:                   # every timed mock, oldest first
+  - date: 2026-12-18
+    score: 72
+result:                  # pass/fail and score once known
+---
+```
+
 
 ## Records: the vault's markdown is the source of truth
 
 Every execution of this skill, manual or scheduled, leaves its record as markdown in `~/workspace/life-os`, never only in a chat reply, a spreadsheet, JSON or a third-party tool (user's rule, 2026-12-19).
 
-- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `type: run-log` frontmatter if missing): time (IST), skill and mode, what was read, files written or changed, the outcome, and anything that failed or was blocked. Add a `Feedback:` line with the user's verdict whenever they give one (kept, edited, skipped, and why); career-retro learns from these.
+- Append one entry to the day's run log `trackers/runs/YYYY-MM-DD.md` (create it with `date: YYYY-MM-DD` and `type: run-log` frontmatter if missing). Use this exact shape; the career dashboard and career-retro both parse it:
+  ```markdown
+  ## HH:MM IST · cert-exam-prep · <blueprint | diagnostic | drill | mock | book-check>
+  - Status: ok | partial | failed | blocked
+  - Read: what was read
+  - Wrote: files written or changed
+  - Outcome: one line
+  - Problems: anything that failed or was blocked (omit the line if none)
+  - Feedback: the user's verdict once they give one (kept, edited, skipped, and why)
+  ```
 - Write results to the vault paths in this skill. If the vault can't be reached, say so plainly and write nowhere else.
 - When an outside tool holds a copy (Buffer, LinkedIn, Gmail, an exam portal), record its id or URL in the markdown note. If the two disagree, the markdown wins and the mismatch is flagged.
 - Follow the vault's `AGENTS.md`: never edit or delete existing files in `raw/`; new files only.
