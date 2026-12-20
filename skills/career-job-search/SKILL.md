@@ -48,8 +48,16 @@ Read `trackers/candidate-profile.md` in the vault before scoring or writing anyt
 ## Workflow
 
 1. **Load context.** Vault `AGENTS.md`, latest shortlist, the Target Map, open application notes (to skip duplicates), and the base resume.
-2. **Pick search terms.** From the user's words if given, otherwise: Senior/Staff/Lead Platform Engineer, SRE, DevOps, Cloud Infrastructure. Locations: from `trackers/job-preferences.md`.
+2. **Pick search terms.** From the user's words if given, otherwise from the `Search terms` section of `trackers/job-preferences.md` (roles, levels, locations, remote terms, recency). If that section is missing, ask the user once and write their answer there.
 3. **Search.** Invoke `job-skill` search for the board sweep. For LinkedIn, the built-in browser is signed in and works; most job sites block plain fetches from the cloud container. When `raw/career/linkedin-contacts.csv` exists, also check careers pages of companies where the user has a contact (borrowed from Proficiently's network-scan): cache careers URLs in `trackers/career/company-careers.md` so later runs are fast.
+   - **Portal sweep.** Read the `Search terms` and `Portals` sections of `trackers/job-preferences.md`. Don't use roles, levels, places or portals from anywhere else. For each listed portal, build one Google query in the built-in browser:
+     `site:<portal> (<roles, each quoted, joined with OR>) (<locations, each quoted, joined with OR>) (<levels joined with OR>)`
+     and apply the recency setting (`&tbs=qdr:m` for past month). If the file lists remote terms, run a second query per portal with the remote terms plus at least one location term. A remote term on its own matches company boilerplate. If a portal note says to use the site's own search instead of Google, do that. Google shows about 10 results per page, so open page 2 when page 1 is all hits.
+   - **Check every hit on the portal itself**, because Google returns stale and unlisted postings. Tested methods:
+     - Ashby: open a `jobs.ashbyhq.com` tab, fetch the posting path from that tab, and read `posting` from the page's `window.__appData = {...};` JSON (`isListed`, `locationName`, `secondaryLocationNames`, `workplaceType`, `descriptionHtml`). A board page (`/<org>`) has `jobBoard.jobPostings`. `api.ashbyhq.com` doesn't work here (CORS in the browser, blocked from the container).
+     - Greenhouse: fetch `boards-api.greenhouse.io/v1/boards/<board>/jobs/<id>` in the browser.
+     - Other portals: open the page and read its text. A bot-check or login wall makes the link "unverified".
+     Drop anything not listed, or that hits a dealbreaker. When a portal's behaviour changes (newly blocked, moved, all junior), update its note in `trackers/job-preferences.md` and say so in the report.
 4. **Score every role** with the rubric below. Read the actual JD; a title match is not a fit.
 5. **Verify links.** Open each top link. A 403/blocked page is "unverified", never "live". Expired or reposted-as-new roles are dropped.
 6. **Write to the vault.** Shortlist note for today, a run log in `raw/career/agent-runs/`, and a `Saved` application note only for roles the user will plausibly apply to. Do not create notes for Skip-rated roles.
