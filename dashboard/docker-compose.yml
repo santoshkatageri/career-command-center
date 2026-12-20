@@ -1,0 +1,27 @@
+# Career dashboard over the life-os vault.
+#   cp .env.example .env    # set VAULT_PATH if your vault lives elsewhere
+#   docker compose up -d --build
+#   open http://127.0.0.1:8787
+services:
+  dashboard:
+    build: .
+    image: career-dashboard:local
+    container_name: career-dashboard
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8787}:8787"   # localhost only
+    environment:
+      VAULT_NAME: ${VAULT_NAME:-life-os}
+      DASHBOARD_TZ: ${DASHBOARD_TZ:-Asia/Kolkata}
+      STALE_DAYS: ${STALE_DAYS:-7}
+    volumes:
+      # The whole vault, read-only.
+      - ${VAULT_PATH:-${HOME}/workspace/life-os}:/vault:ro
+      # The one writable folder: application notes (stage, next action,
+      # action date, activity log). Delete this line for a fully read-only UI.
+      - ${VAULT_PATH:-${HOME}/workspace/life-os}/trackers/applications:/vault/trackers/applications:rw
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

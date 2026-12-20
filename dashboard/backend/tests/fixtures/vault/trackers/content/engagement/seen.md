@@ -1,0 +1,2 @@
+- 2026-12-20 https://example.com/k8s
+- 2026-12-20 https://example.com/tf
