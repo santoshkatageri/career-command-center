@@ -12,7 +12,7 @@ This skill is the front door for job search. It decides *what* to search and *ho
 | What | Where | Rule |
 |---|---|---|
 | System of record | `~/workspace/life-os` (Obsidian vault) | Read its `AGENTS.md` first and follow it. |
-| One note per real application | `trackers/applications/` using `templates/job-application.md` | Stages: Saved, Applied, Screen, Interview, Offer, Rejected, Withdrawn. Never change a stage on inference. |
+| One note per real application | `trackers/applications/` (older than 30 days and not Saved: `trackers/applications/archive/`) using `templates/job-application.md` | Stages: Saved, Applied, Screen, Interview, Offer, Rejected, Withdrawn. Never change a stage on inference. |
 | Daily shortlist | `wiki/career/agent-shortlists/Agent Shortlist YYYY-MM-DD.md` | Same shape as earlier shortlists. |
 | Run log (source material) | `raw/career/agent-runs/YYYY-MM-DD-*.md` | Create new files only; never edit existing raw files. |
 | Target companies | `wiki/career/Target Map - Platform SRE India.md` | Use as the first company list. |
@@ -38,7 +38,10 @@ Read `trackers/candidate-profile.md` in the vault before scoring or writing anyt
 
 ## Workflow
 
-1. **Load context.** Vault `AGENTS.md`, latest shortlist, the Target Map, open application notes (to skip duplicates), and the base resume.
+1. **Load context.** Vault `AGENTS.md`, latest shortlist, the Target Map, the base resume, and the frontmatter (company, role, job_url, stage) of every note in `trackers/applications/` **and** `trackers/applications/archive/`.
+   - **Skip list.** Drop any role whose company and title match a note (case-insensitive) or whose `job_url` matches, in any stage, archived or not. Applied, Screen, Interview, Rejected and Withdrawn roles are never suggested again.
+   - A non-Saved note with a blank role ("Role TBD") means a role at that company may already be applied to: skip unless the title is clearly different, and flag it "possible repeat, role unknown".
+   - The archive holds Applied, Rejected and Withdrawn notes whose applied date is more than 30 days old. Notes move there, they are not deleted, and they still count for the skip list.
 2. **Pick search terms.** From the user's words if given, otherwise: Senior/Staff/Lead Platform Engineer, SRE, DevOps, Cloud Infrastructure. Locations: from `trackers/job-preferences.md`.
 3. **Search.** Invoke `job-skill` search for the board sweep. For LinkedIn, the built-in browser is signed in and works; most job sites block plain fetches from the cloud container. When `raw/career/linkedin-contacts.csv` exists, also check careers pages of companies where the user has a contact (borrowed from Proficiently's network-scan): cache careers URLs in `trackers/career/company-careers.md` so later runs are fast.
 4. **Score every role** with the rubric below. Read the actual JD; a title match is not a fit.
